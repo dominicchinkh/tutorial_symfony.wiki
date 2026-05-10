@@ -10,13 +10,6 @@ This command will check if your system has all the necessary extensions and conf
 
 Make sure to run this command before starting your Symfony project to ensure that your environment is properly set up.
 
-When working on an existing Symfony application for the first time, it may be useful to run this command which displays information about the project:
-
-```bash
-php bin/console about
-```
-This command provides details about the Symfony version, installed bundles, and other relevant information about the project. It can help you understand the current state of the application and its dependencies.
-
 Symfony CLI provides a command to check whether your project's dependencies contain any known security vulnerability:
 
 ```bash
@@ -24,12 +17,16 @@ symfony security:check
 ```
 This command will analyze your project's dependencies and report any known security vulnerabilities. It is important to regularly run this command to ensure that your application is secure and up-to-date with the latest security patches.
 
-In continuous integration services you can check security vulnerabilities by running the composer audit command. This uses the same data internally as check:security but does not require installing the entire Symfony CLI during CI or on CI workers.
+## bin/console
+
+When working on an existing Symfony application for the first time, it may be useful to run this command which displays information about the project:
 
 ```bash
-composer audit
+php bin/console about
 ```
-This command will analyze your project's dependencies and report any known security vulnerabilities. It is a good practice to include this command in your CI pipeline to ensure that your application remains secure throughout its development lifecycle.
+This command provides details about the Symfony version, installed bundles, and other relevant information about the project. It can help you understand the current state of the application and its dependencies.
+
+In continuous integration services you can check security vulnerabilities by running the composer audit command. This uses the same data internally as check:security but does not require installing the entire Symfony CLI during CI or on CI workers.
 
 To get a list of all of the routes in your system, use the debug:router command
 
@@ -43,3 +40,10 @@ The other command is called router:match and it shows which route will match the
 ```bash
 php bin/console route:match <route>
 ```
+
+## Composer
+
+```bash
+composer audit
+```
+This command will analyze your project's dependencies and report any known security vulnerabilities. It is a good practice to include this command in your CI pipeline to ensure that your application remains secure throughout its development lifecycle.
