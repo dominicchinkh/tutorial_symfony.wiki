@@ -1,5 +1,3 @@
-# Useful commands
-
 ## Symfony CLI
 Install the Symfony CLI tool to manage your Symfony projects more efficiently. You can download it from the official Symfony website: [Symfony CLI](https://symfony.com/download).
 
