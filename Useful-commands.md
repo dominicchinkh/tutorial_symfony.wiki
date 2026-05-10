@@ -26,16 +26,16 @@ php bin/console about
 ```
 This command provides details about the Symfony version, installed bundles, and other relevant information about the project. It can help you understand the current state of the application and its dependencies.
 
-In continuous integration services you can check security vulnerabilities by running the composer audit command. This uses the same data internally as check:security but does not require installing the entire Symfony CLI during CI or on CI workers.
+In continuous integration services you can check security vulnerabilities by running the `composer audit` command. This uses the same data internally as `check:security` but does not require installing the entire Symfony CLI during CI or on CI workers.
 
-To get a list of all of the routes in your system, use the debug:router command
+To get a list of all of the routes in your system, use the `debug:router` command
 
 ```bash
 php bin/console debug:router
 ```
 This command will display a list of all the routes defined in your Symfony application, along with their corresponding controllers and HTTP methods. It can be helpful for debugging and understanding the routing configuration of your application.
 
-The other command is called router:match and it shows which route will match the given URL. It's useful to find out why some URL is not executing the controller action that you expect
+The other command is called `router:match` and it shows which route will match the given URL. It's useful to find out why some URL is not executing the controller action that you expect
 
 ```bash
 php bin/console route:match <route>
