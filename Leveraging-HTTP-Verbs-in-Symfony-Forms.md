@@ -18,7 +18,7 @@ POST is used to send data to the server to create a new resource.
 * Why: Unlike GET, POST carries its data in the "request body." It has no size limits and the data is hidden from the URL.
 * The [Redirect-After-Post Pattern](https://en.wikipedia.org/wiki/Post/Redirect/Get): In Symfony, after a successful POST, you should always redirect the user. This prevents the browser from asking "Do you want to resubmit this form?" if the user refreshes the page.
 
-## PUT: The "Full Replacement" (Edit)
+## PUT: The "Full Replacement"
 The Purpose: Updating/Replacing an existing resource.
 
 Technically, PUT is used when you want to replace a specific resource entirely with new data.
@@ -37,7 +37,7 @@ As the name suggests, this method is used to remove a resource from the database
 ## POST, PUT, and DELETE: Why they MUST have CSRF
 These are "unsafe" methods because they change data. Without CSRF protection, a malicious website can "forge" a request from a user's browser to your app.
 
-* How the attack works: If a user is logged into BankApp.com and then visits EvilSite.com, the evil site can contain a hidden form that submits a POST to [BankApp.com/transfer-funds](https://BankApp.com/transfer-funds). Because the user's browser automatically sends their session cookies, the bank thinks the user intended to send that money.
+* How the attack works: If a user is logged into BankApp.com and then visits EvilSite.com, the evil site can contain a hidden form that submits a POST to `bank-app.com/transfer-funds`. Because the user's browser automatically sends their session cookies, the bank thinks the user intended to send that money.
 
 * How the Token stops it: Symfony [generates a unique, unpredictable string (the CSRF token)](https://symfony.com/doc/current/security/csrf.html) that must be submitted with the form. EvilSite.com cannot "guess" or "read" this token from the user's session, so the forged request will be rejected by Symfony as invalid.
 
