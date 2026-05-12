@@ -107,7 +107,37 @@ $result = $value ^ $key;
 ```
 
 ## Why didn't the `IsCsrfTokenValid` Attribute work?
-I noticed that the Symfony attribute #[IsCsrfTokenValid('create-item-1')] had no effect.
+You can use the `IsCsrfTokenValid` attribute on the controller action:
+
+```PHP
+#[Route('/csrf-token', name: 'csrf-token', methods: ['POST'])]
+#[IsCsrfTokenValid(new Expression('"create-item-" ~ request.query.get("id")'))]
+public function checkCsrfToken(Request $request): Response
+{
+    return new Response(
+        '<html><body>Valid CSRF token</body></html>'
+    );
+}
+```
+
+In order for `IsCsrfTokenValid` to work, you need to:
+
+```bash
+composer require symfony/security-bundle
+composer require symfony/expression-language
+```
+
+The CSRF token attribute listener is in
+
+```bash
+./vendor/symfony/security-http/EventListener/IsCsrfTokenValidAttributeListener.php
+```
+
+If you want to verify that this listener is active in your specific project, run this console command:
+
+```bash
+php bin/console debug:event-dispatcher kernel.controller_arguments
+```
 
 ## Summary Checklist
 * Enable CSRF: Ensure framework.csrf_protection is true in your framework.yaml.
