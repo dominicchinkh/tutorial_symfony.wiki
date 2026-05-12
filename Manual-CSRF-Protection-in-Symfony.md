@@ -159,7 +159,8 @@ php bin/console debug:event-dispatcher kernel.controller_arguments
 By following this pattern, you ensure that even your custom HTML forms are protected by Symfony's robust security engine.
 
 ## Resources
-
+* [Symfony](https://symfony.com/doc/current/security/csrf.html)
+* [MDN](https://developer.mozilla.org/en-US/docs/Web/Security/Attacks/CSRF)
 * [OWASP](https://owasp.org/www-community/attacks/csrf)
 
 
