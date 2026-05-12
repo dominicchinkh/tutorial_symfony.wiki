@@ -34,12 +34,5 @@ As the name suggests, this method is used to remove a resource from the database
 * Why: Using DELETE instead of a standard POST (or heaven forbid, a GET link) provides a layer of intent and security. It ensures that a resource cannot be deleted by a search engine crawler accidentally clicking a link or a user simply navigating to a URL.
 * Security: Like PUT, this requires method spoofing in Symfony.
 
-## POST, PUT, and DELETE: Why they MUST have CSRF
-These are "unsafe" methods because they change data. Without CSRF protection, a malicious website can "forge" a request from a user's browser to your app.
-
-* How the attack works: If a user is logged into BankApp.com and then visits EvilSite.com, the evil site can contain a hidden form that submits a POST to `bank-app.com/transfer-funds`. Because the user's browser automatically sends their session cookies, the bank thinks the user intended to send that money.
-
-* How the Token stops it: Symfony [generates a unique, unpredictable string (the CSRF token)](https://symfony.com/doc/current/security/csrf.html) that must be submitted with the form. EvilSite.com cannot "guess" or "read" this token from the user's session, so the forged request will be rejected by Symfony as invalid.
-
 ## Conclusion
 By using the correct HTTP verbs, you transform your Symfony app from a collection of "scripts" into a professional API-driven architecture. It makes your routing files (`routes.yaml` or Attributes) self-documenting: anyone looking at your code will immediately know exactly what each URL is designed to do just by looking at the method.
