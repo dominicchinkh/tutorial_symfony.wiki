@@ -2,7 +2,7 @@ In modern web development, the way your application communicates with the server
 
 The core of this architecture lies in HTTP Verbs. While HTML forms natively only support GET and POST, Symfony allows us to "spoof" other methods to create a truly RESTful system. Here is why and when you should use each.
 
-## GET: The "Read-Only" Request
+## GET: The "Read-Only" request
 The Purpose: Retrieval.
 
 When you use GET, you are telling the server: "Give me information, but don't change anything".
