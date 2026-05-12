@@ -78,7 +78,7 @@ if (strlen($token) > strlen($key)) {
 $value = $token ^ $key;
 
 sprintf('%s.%s.%s', 
-        substr(hash('xxh128', $key), 0, 1 + (\ord($key[0]) % 32)), 
+        substr(hash('xxh128', $key), 0, 1 + (ord($key[0]) % 32)), 
         rtrim(strtr(base64_encode($key),   '+/', '-_'), '='), 
         rtrim(strtr(base64_encode($value), '+/', '-_'), '=')
 );
@@ -86,11 +86,11 @@ sprintf('%s.%s.%s',
 
 The algorithm treats the token as a three-part string separated by dots. When focusing on parts[1] and parts[2], here is how the unmasking works:
 
-* Part 1 ($parts[1]$): The Mask (The Key)
+* $parts[1]$: The Mask (The Key)
 
   This is a randomly generated string of characters. It’s encoded in a URL-safe Base64 format. Its only job is to be the "cipher key" for this specific request.
 
-* Part 2 ($parts[2]$): The Masked Value
+* $parts[2]$: The Masked Value
 
   This is the actual CSRF token, but it has been scrambled using the Mask from Part 1.
 
