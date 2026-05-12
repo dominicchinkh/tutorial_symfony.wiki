@@ -63,6 +63,49 @@ public function checkCsrfToken(Request $request): Response
 }
 ```
 
+## How Symfony Masks CSRF Tokens
+In computer science, XOR is unique because it is reversible. If $A \oplus B = C$, then $C \oplus B = A$. Symfony uses the random mask ($B$) to turn the token ($A$) into a scrambled string ($C$). When the form is submitted, it uses that same mask to flip the bits back to their original state.
+
+Symfony doesn't just send the raw token; it sends a masked version that changes every single time the page is rendered, even though the underlying token remains the same.
+
+```PHP
+$key = random_bytes(32);
+
+if (strlen($token) > strlen($key)) {
+    $key = str_repeat($key, ceil(strlen($token) / strlen($key)));
+}
+
+$value = $token ^ $key;
+
+sprintf('%s.%s.%s', 
+        substr(hash('xxh128', $key), 0, 1 + (\ord($key[0]) % 32)), 
+        rtrim(strtr(base64_encode($key),   '+/', '-_'), '='), 
+        rtrim(strtr(base64_encode($value), '+/', '-_'), '=')
+);
+```
+
+The algorithm treats the token as a three-part string separated by dots. When focusing on parts[1] and parts[2], here is how the unmasking works:
+
+* Part 1 ($parts[1]$): The Mask (The Key)
+
+  This is a randomly generated string of characters. It’s encoded in a URL-safe Base64 format. Its only job is to be the "cipher key" for this specific request.
+
+* Part 2 ($parts[2]$): The Masked Value
+
+  This is the actual CSRF token, but it has been scrambled using the Mask from Part 1.
+
+```PHP
+$parts = explode('.', $token);
+$key   = base64_decode(strtr($parts[1], '-_', '+/'));
+$value = base64_decode(strtr($parts[2], '-_', '+/'));
+
+if (\strlen($value) > \strlen($key)) {
+    $key = str_repeat($key, ceil(\strlen($value) / \strlen($key)));
+}
+
+$result = $value ^ $key;
+```
+
 ## Why didn't the `IsCsrfTokenValid` Attribute work?
 I noticed that the Symfony attribute #[IsCsrfTokenValid('create-item-1')] had no effect.
 
