@@ -21,9 +21,9 @@ To implement this manually, you must first embed the token into your HTML form. 
 {# templates/form/csrf_token.html.twig #}
 <form action="{{ url('csrf-token', { id: id }) }}" method="post">
     {# The ID here must match the ID used for validation in the Controller #}
-    <input type="hidden" name="_token" value="{{ csrf_token('create-item-' ~ id) }}">
+    <input type="hidden" name="_token" value="{{ csrf_token('update-item-' ~ id) }}">
 
-    <button type="submit">Create item</button>
+    <button type="submit">Update item</button>
 </form>
 ```
 
@@ -31,7 +31,7 @@ To implement this manually, you must first embed the token into your HTML form. 
 Your controller must handle two distinct phases: Displaying the form and Validating the submission.
 
 #### Phase 1: The GET Route
-This route simply prepares the view. We pass an id (e.g., 1) so the Twig template can generate a unique token ID (create-item-1).
+This route simply prepares the view. We pass an id (e.g., 1) so the Twig template can generate a unique token ID (update-item-1).
 
 ```PHP
 #[Route('/csrf-token', methods: ['GET'])]
@@ -55,7 +55,7 @@ public function checkCsrfToken(Request $request): Response
     $submittedToken = $request->getPayload()->get('token');
 
     // 3. Validate the token against the reconstructed ID string
-    if (!$this->isCsrfTokenValid('create-item-' . $id, $submittedToken)) {
+    if (!$this->isCsrfTokenValid('update-item-' . $id, $submittedToken)) {
         return new Response('<html><body>Invalid CSRF token</body></html>', 403);
     }
 
@@ -111,7 +111,7 @@ You can use the `IsCsrfTokenValid` attribute on the controller action:
 
 ```PHP
 #[Route('/csrf-token', name: 'csrf-token', methods: ['POST'])]
-#[IsCsrfTokenValid(new Expression('"create-item-" ~ request.query.get("id")'))]
+#[IsCsrfTokenValid(new Expression('"update-item-" ~ request.query.get("id")'))]
 public function checkCsrfToken(Request $request): Response
 {
     return new Response(
