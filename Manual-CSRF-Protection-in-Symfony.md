@@ -6,7 +6,7 @@ These are unsafe methods because they change data. Without CSRF protection, a ma
 ### How the attack works
 If a user is logged into bank-app.com and then visits evil-site.com, the evil site can contain a hidden form that submits a POST to bank-app.com/transfer-funds. Because the user's browser automatically sends their session cookies, the bank thinks the user intended to send that money.
 
-### How the Token stops it
+### How the token stops it
 Symfony generates a unique, unpredictable string (the CSRF token) that must be submitted with the form. evil-site.com cannot guess or read this token from the user's session, so the forged request will be rejected by Symfony as invalid.
 
 ## The Concept: What is a CSRF Token?
