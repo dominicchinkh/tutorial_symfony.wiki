@@ -23,7 +23,7 @@ framework:
     csrf_protection: true
 ```
 
-### The Twig Implementation
+### The Twig implementation
 To implement this manually, you must first embed the token into your HTML form. Use the csrf_token() function to generate a token tied to a specific string ID.
 
 ```Twig
@@ -36,10 +36,10 @@ To implement this manually, you must first embed the token into your HTML form. 
 </form>
 ```
 
-### The Controller Logic
+### The controller logic
 Your controller must handle two distinct phases: Displaying the form and Validating the submission.
 
-#### Phase 1: The GET Route
+#### Phase 1: The GET route
 This route simply prepares the view. We pass an id (e.g., 1) so the Twig template can generate a unique token ID (update-item-1).
 
 ```PHP
@@ -50,7 +50,7 @@ public function getCsrfToken(): Response
 }
 ```
 
-#### Phase 2: The POST Route (The Guard)
+#### Phase 2: The POST route (the guard)
 When the form is submitted, we must manually verify that the token is valid.
 
 ```PHP
@@ -72,7 +72,7 @@ public function checkCsrfToken(Request $request): Response
 }
 ```
 
-### How Symfony Masks CSRF Tokens
+### How Symfony masks CSRF tokens
 In computer science, XOR is unique because it is reversible. If $A \oplus B = C$, then $C \oplus B = A$. Symfony uses the random mask ($B$) to turn the token ($A$) into a scrambled string ($C$). When the form is submitted, it uses that same mask to flip the bits back to their original state.
 
 Symfony doesn't just send the raw token; it sends a masked version that changes every single time the page is rendered, even though the underlying token remains the same.
@@ -93,7 +93,7 @@ sprintf('%s.%s.%s',
 );
 ```
 
-### How Symfony Unmasks CSRF Tokens
+### How Symfony unmasks CSRF tokens
 The algorithm treats the token as a three-part string separated by dots. When focusing on parts[1] and parts[2], here is how the unmasking works:
 
 * $parts[1]$: The Mask (The Key)
@@ -116,7 +116,7 @@ if (\strlen($value) > \strlen($key)) {
 $token = $value ^ $key;
 ```
 
-## Why didn't the `IsCsrfTokenValid` Attribute work?
+## Why didn't the `IsCsrfTokenValid` attribute work?
 You can use the `IsCsrfTokenValid` attribute on the controller action:
 
 ```PHP
@@ -149,7 +149,7 @@ If you want to verify that this listener is active in your specific project, run
 php bin/console debug:event-dispatcher kernel.controller_arguments
 ```
 
-## Summary Checklist
+## Summary checklist
 * Enable CSRF: Ensure framework.csrf_protection is true in your framework.yaml.
 
 * Match IDs: The string inside csrf_token('id') in Twig must be identical to the one in isCsrfTokenValid('id', ...) in the Controller.
