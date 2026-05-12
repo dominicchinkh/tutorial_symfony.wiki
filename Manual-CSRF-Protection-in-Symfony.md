@@ -72,7 +72,7 @@ public function checkCsrfToken(Request $request): Response
 }
 ```
 
-## How Symfony Masks CSRF Tokens
+### How Symfony Masks CSRF Tokens
 In computer science, XOR is unique because it is reversible. If $A \oplus B = C$, then $C \oplus B = A$. Symfony uses the random mask ($B$) to turn the token ($A$) into a scrambled string ($C$). When the form is submitted, it uses that same mask to flip the bits back to their original state.
 
 Symfony doesn't just send the raw token; it sends a masked version that changes every single time the page is rendered, even though the underlying token remains the same.
@@ -93,6 +93,7 @@ sprintf('%s.%s.%s',
 );
 ```
 
+### How Symfony Unmasks CSRF Tokens
 The algorithm treats the token as a three-part string separated by dots. When focusing on parts[1] and parts[2], here is how the unmasking works:
 
 * $parts[1]$: The Mask (The Key)
@@ -112,7 +113,7 @@ if (\strlen($value) > \strlen($key)) {
     $key = str_repeat($key, ceil(\strlen($value) / \strlen($key)));
 }
 
-$result = $value ^ $key;
+$token = $value ^ $key;
 ```
 
 ## Why didn't the `IsCsrfTokenValid` Attribute work?
