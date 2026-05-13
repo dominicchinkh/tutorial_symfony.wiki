@@ -61,7 +61,7 @@ public function checkCsrfToken(Request $request): Response
     $id = $request->query->get('id');
 
     // 2. Retrieve the token from the POST payload (the hidden input)
-    $submittedToken = $request->getPayload()->get('token');
+    $submittedToken = $request->getPayload()->get('_token');
 
     // 3. Validate the token against the reconstructed ID string
     if (!$this->isCsrfTokenValid('update-item-' . $id, $submittedToken)) {
