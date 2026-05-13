@@ -132,3 +132,7 @@ public function getMethod(): string
 
 ## Conclusion
 By using the correct HTTP verbs, you transform your Symfony app from a collection of scripts into a professional API-driven architecture. It makes your routing files (`routes.yaml` or Attributes) self-documenting: anyone looking at your code will immediately know exactly what each URL is designed to do just by looking at the method.
+
+## Resources
+[Google API design guide](https://docs.cloud.google.com/apis/design)
+
