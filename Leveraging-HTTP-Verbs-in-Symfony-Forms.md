@@ -47,6 +47,19 @@ The HTML5 specification restricts the method attribute of the `<form>` tag to on
 ### The solution: Method Spoofing
 Symfony provides a method spoofing strategy. You send a standard POST request, but you include a hidden instruction that tells Symfony: "I know the browser sent a POST, but please treat this request as a PUT."
 
+#### The configuration
+
+The configuration setting `http_method_override: true` is the master switch that tells Symfony to trust and look for the `_method` parameter in a request.
+
+```YAML
+# config/packages/framework.yaml
+framework:
+    # Explicitly list allowed methods
+    allowed_http_method_override: ['PUT', 'DELETE', 'PATCH']
+
+    http_method_override: true
+```
+
 #### The Twig Implementation
 
 To trigger a PUT request in Symfony, your form must meet two criteria:
@@ -74,19 +87,6 @@ public function edit(): Response
     // even though the browser sent a POST.
     return new Response('<html><body>PUT Method Handled</body></html>');
 }
-```
-
-#### The configuration
-
-The configuration setting `http_method_override: true` is the master switch that tells Symfony to trust and look for the `_method` parameter in a request.
-
-```YAML
-# config/packages/framework.yaml
-framework:
-    # Explicitly list allowed methods
-    allowed_http_method_override: ['PUT', 'DELETE', 'PATCH']
-
-    http_method_override: true
 ```
 
 ### How it works under the hood
