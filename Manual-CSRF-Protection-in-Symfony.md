@@ -106,7 +106,7 @@ The algorithm treats the token as a three-part string separated by dots. When fo
 
 * $parts[1]$: The Mask (The Key)
 
-  This is a randomly generated string of characters. It’s encoded in a URL-safe Base64 format. Its only job is to be the "cipher key" for this specific request.
+  This is a randomly generated string of characters. It’s encoded in a URL-safe Base64 format. Its only job is to be the cipher key for this specific request.
 
 * $parts[2]$: The Masked Value
 
