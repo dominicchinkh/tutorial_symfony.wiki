@@ -76,6 +76,12 @@ public function edit(): Response
 3. The configuration
 The configuration setting `http_method_override: true` is the master switch that tells Symfony to trust and look for the `_method` parameter in a request.
 
+* The very first thing Symfony checks is whether an override is even allowed or necessary. Overrides only happen if the actual request sent by the browser is a POST. You cannot override a GET request
+
+* If `allowedHttpMethodOverride` is false, Symfony ignores all override attempts and treats the request as a standard POST. 
+
+* If the guard clause passes, Symfony looks for the `_method` parameter, but only if you have explicitly enabled it.
+
 ```YAML
 # config/packages/framework.yaml
 framework:
@@ -83,6 +89,7 @@ framework:
 ```
 
 ### How it works under the hood
+If you look at the source code of `symfony/http-foundation/Request.php`, you’ll find the secret sauce behind RESTful forms in Symfony. Symfony’s `getMethod()` logic allows the framework to override the reality of the HTTP request to support PUT, PATCH, and DELETE
 
 ```PHP
 // symfony/http-foundation/Request.php
