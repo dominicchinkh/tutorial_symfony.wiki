@@ -83,7 +83,7 @@ The configuration setting `http_method_override: true` is the master switch that
 ```YAML
 # config/packages/framework.yaml
 framework:
-    # Explicitly list allowed methods (replaces old global toggle)
+    # Explicitly list allowed methods
     allowed_http_method_override: ['PUT', 'DELETE', 'PATCH']
 
     http_method_override: true
