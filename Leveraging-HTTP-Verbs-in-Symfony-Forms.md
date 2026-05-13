@@ -89,7 +89,15 @@ framework:
 ```
 
 ### How it works under the hood
-If you look at the source code of `symfony/http-foundation/Request.php`, you’ll find the secret sauce behind RESTful forms in Symfony. Symfony’s `getMethod()` logic allows the framework to override the reality of the HTTP request to support PUT, PATCH, and DELETE
+If you look at the source code of `symfony/http-foundation/Request.php`, you’ll find the secret sauce behind RESTful forms in Symfony. Symfony’s `getMethod()` logic allows the framework to override the reality of the HTTP request to support PUT, PATCH, and DELETE.
+
+1. The very first thing Symfony checks is whether an override is even allowed or necessary. Overrides only happen if the actual request sent by the browser is a POST. 
+
+2. If `allowedHttpMethodOverride` is false, Symfony ignores all override attempts and treats the request as a standard POST.
+
+3. Symfony looks for the `_method` parameter, but only if you have explicitly enabled it by setting `httpMethodParameterOverride` to true.
+
+4. It looks in the request (POST data) first, then falls back to the query (URL parameters)
 
 ```PHP
 // symfony/http-foundation/Request.php
