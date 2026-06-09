@@ -41,6 +41,13 @@ The other command is called `router:match` and it shows which route will match t
 php bin/console route:match <route>
 ```
 
+This command dumps the default configuration reference for a specific bundle or extension in a clean, readable format (usually YAML, though you can specify other formats like XML). It essentially gives you a complete cheat sheet of every single configuration key available for that package.
+
+```bash
+php bin/console config:dump-reference <name>
+```
+
+
 ## Composer
 
 ```bash
