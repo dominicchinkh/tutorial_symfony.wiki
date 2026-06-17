@@ -19,6 +19,8 @@ We explicit map data models to our state graph definitions within the container.
 We use the `supports` option to bind structural models tightly to our state machines. This mapping is what unlocks automated Twig functions down the line.
 
 ```PHP
+// symfony/config/packages/workflow.php
+
 'pull_request' => [
     'type' => 'state_machine',
     'supports' => [PullRequest::class], // Bridges the data entity to the graph
@@ -34,6 +36,8 @@ We use the `supports` option to bind structural models tightly to our state mach
 To bypass controller runtime overhead, utilize explicit `#[Target]` bindings and collection locators to safely inject required graph matrices.
 
 ```PHP
+// symfony/src/Controller/WorkflowController.php
+
 public function workflow(
     #[Target('pull_request')] WorkflowInterface $pullRequestStateMachine,
     #[AutowireLocator('workflow', 'name')] ServiceLocator $workflows
@@ -47,6 +51,8 @@ public function workflow(
 Before any entity interacts with the runtime engine, the configuration tree is validated during compilation. The `PullRequestValidator` checks that necessary metadata hooks exist to protect backend event alerts from crashing due to missing strings.
 
 ```PHP
+// symfony/src/Validator/Workflow/PullRequestValidator.php
+
 final class PullRequestValidator implements DefinitionValidatorInterface
 {
     public function validate(Definition $definition, string $name): void
@@ -87,6 +93,8 @@ Transitions are strictly protected by a multi-tier gatekeeping process combining
 High-level accessibility parameters verify permissions and context flags instantly without loading heavier event lifecycles.
 
 ```PHP
+// symfony/config/packages/workflow.php
+
 'request_change' => [
     'guard' => "is_granted('ROLE_REVIEWER')", // Security checks
     'from'  => PullRequestState::Review,
@@ -104,6 +112,9 @@ High-level accessibility parameters verify permissions and context flags instant
 When deep parameter validation is required, subscribers intercept execution right before the state updates. They can extract message variables directly out of configuration metadata fields to output contextual error details.
 
 ```PHP
+// symfony/src/EventSubscriber/WorkflowLoggerSubscriber.php
+// symfony/src/EventSubscriber/WorkflowGuardSubscriber.php
+
 public function guardSubmit(GuardEvent $event): void
 {
     $pullRequest = $event->getSubject();
@@ -124,6 +135,8 @@ public function guardSubmit(GuardEvent $event): void
 Front-end components safely render structural pathways using native Twig helper functions. This ensures template logic never alters states or modifies operational data records.
 
 ```Twig
+<!-- symfony/templates/workflow/workflow.html.twig -->
+
 {# 1. Defensive action confirmation checking expressions and entity values #}
 {% if workflow_can(pull_request, 'request_change') %}
     <button>Request Changes</button>
