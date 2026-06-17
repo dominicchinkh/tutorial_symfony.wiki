@@ -7,27 +7,27 @@ This document outlines the architectural components, configuration updates, and 
 The `pull_request` state machine automates and guards transitions for `PullRequest` entity instances. The implementation decouples lifecycle handling from the controller by using custom structural definition validators, custom metadata structures, lifecycle interceptors (guards, listeners, subscribers), and native Twig engine extensions.
 
 ```text
-+-----------------------------------------------------------------+
-|                    Workflow Definition                          |
-|  - Custom metadata ("title", "no_title_message")                |
-|  - Definition Validator: PullRequestValidator                   |
-+-----------------------------------------------------------------+
++------------------------------------------------------------------+
+|                    Workflow Definition                           |
+|  - Custom metadata ("title", "no_title_message")                 |
+|  - Definition Validator: PullRequestValidator                    |
++------------------------------------------------------------------+
                                |
                                v
-+-----------------------------------------------------------------+
-|                   Transition Guards & Interceptors              |
-|  - Expression Language Guards: is_granted(), subject.methods()  |
-|  - WorkflowGuardSubscriber (Blocks transitions programmatically)|
-|  - PullRequestWorkflowListener (AsTransitionListener attribute) |
-+-----------------------------------------------------------------+
++------------------------------------------------------------------+
+|                   Transition Guards & Interceptors               |
+|  - Expression Language Guards: is_granted(), subject.methods()   |
+|  - WorkflowGuardSubscriber (Blocks transitions programmatically) |
+|  - PullRequestWorkflowListener (AsTransitionListener attribute)  |
++------------------------------------------------------------------+
                                |
                                v
-+-----------------------------------------------------------------+
-|                    Controller & View Injection                  |
-|  - Specific binding via #[Target('pull_request')]               |
-|  - Bulk locator via #[AutowireLocator('workflow', 'name')]      |
-|  - Twig Helpers: workflow_can(), workflow_metadata()            |
-+-----------------------------------------------------------------+
++------------------------------------------------------------------+
+|                    Controller & View Injection                   |
+|  - Specific binding via #[Target('pull_request')]                |
+|  - Bulk locator via #[AutowireLocator('workflow', 'name')]       |
+|  - Twig Helpers: workflow_can(), workflow_metadata()             |
++------------------------------------------------------------------+
 ```
 
 ## Dependency Injection and Configuration
@@ -70,7 +70,7 @@ The workflow bundle is explicitly configured to constrain event dispatching over
 
 ## Custom Definition Validation
 
-To enforce rigid structure across development setups, the workflow lifecycle exposes custom compilation checks. The PullRequestValidator guarantees that runtime metadata attributes are not missing.
+To enforce rigid structure across development setups, the workflow lifecycle exposes custom compilation checks. The `PullRequestValidator` guarantees that runtime metadata attributes are not missing.
 
 ```PHP
 namespace App\Validator\Workflow;
