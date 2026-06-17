@@ -1,88 +1,57 @@
-# Symfony Workflow Integration (Pull Request State Machine)
+This document tracks how our State Machine automates, validates, and guards a Pull Request’s lifecycle from creation to merge.
 
-This document outlines the architectural components, configuration updates, and customization strategies applied to a State Machine implementation in Symfony.
+## Executive Summary: The Execution Pipeline
 
-## Architectural Overview
+Every state modification flows through four synchronized layers. If any step fails or is blocked, the entity state is preserved, and transactions roll back safely.
 
-The `pull_request` state machine automates and guards transitions for `PullRequest` entity instances. The implementation decouples lifecycle handling from the controller by using custom structural definition validators, custom metadata structures, lifecycle interceptors (guards, listeners, subscribers), and native Twig engine extensions.
-
-```text
-+------------------------------------------------------------------+
-|                    Workflow Definition                           |
-|  - Custom metadata ("title", "no_title_message")                 |
-|  - Definition Validator: PullRequestValidator                    |
-+------------------------------------------------------------------+
-                               |
-                               v
-+------------------------------------------------------------------+
-|                   Transition Guards & Interceptors               |
-|  - Expression Language Guards: is_granted(), subject.methods()   |
-|  - WorkflowGuardSubscriber (Blocks transitions programmatically) |
-|  - PullRequestWorkflowListener (AsTransitionListener attribute)  |
-+------------------------------------------------------------------+
-                               |
-                               v
-+------------------------------------------------------------------+
-|                    Controller & View Injection                   |
-|  - Specific binding via #[Target('pull_request')]                |
-|  - Bulk locator via #[AutowireLocator('workflow', 'name')]       |
-|  - Twig Helpers: workflow_can(), workflow_metadata()             |
-+------------------------------------------------------------------+
+```Plaintext
+[ 1. CONFIGURATION ]  --->  [ 2. VALIDATION ]  --->  [ 3. INTERCEPTION ]  --->  [ 4. REPRESENTATION ]
+  - State Graph Enums         - Metadata Presence       - Expression Guards        - Twig Helpers
+  - Target Association        - Structural Integrity    - Event Subscribers        - Blocker Queries
 ```
 
-## Dependency Injection and Configuration
+## Phase 1: Context Isolation & Configuration
 
-### Target and Locator Implementations
+We explicit map data models to our state graph definitions within the container. This decouples individual controller actions from global system modifications.
 
-To circumvent service isolation within localized controllers, dependencies are bound explicitly via attributes rather than container-level lookup mechanisms.
+### Target Mapping & Explicit Association
 
-* Specific Workflows: Bound explicitly to parameters matching structural names via the #[Target] attribute.
+We use the `supports` option to bind structural models tightly to our state machines. This mapping is what unlocks automated Twig functions down the line.
 
-* Bulk Service Access: Multi-workflow collections are dynamically resolved and indexed by state name configurations using tag locators.
+```PHP
+'pull_request' => [
+    'type' => 'state_machine',
+    'supports' => [PullRequest::class], // Bridges the data entity to the graph
+    'events_to_dispatch' => ['workflow.leave', 'workflow.completed'], // Limits event overhead
+    'metadata' => [
+        'title' => 'Pull Request Workflow',
+    ],
+]
+```
+
+### Decoupled Service Injection
+
+To bypass controller runtime overhead, utilize explicit `#[Target]` bindings and collection locators to safely inject required graph matrices.
 
 ```PHP
 public function workflow(
     #[Target('pull_request')] WorkflowInterface $pullRequestStateMachine,
-    #[AutowireLocator('workflow', 'name')] ServiceLocator $workflows,
-    #[AutowireLocator('workflow.state_machine', 'name')] ServiceLocator $stateMachine
+    #[AutowireLocator('workflow', 'name')] ServiceLocator $workflows
 ): Response {
-    // Fetches the specific configuration mapped to the given string key
-    $tableWorkflow = $workflows->get('make_table');
+    // isolated target configuration matching parameter attributes directly
 }
 ```
 
-### State Machine Lifecycle Events Configuration
+## Phase 2: Structural Verification (Definition Validation)
 
-The workflow bundle is explicitly configured to constrain event dispatching overhead to designated scopes via the events_to_dispatch instruction.
-
-```PHP
-'pull_request' => [
-    'definition_validators' => [
-        PullRequestValidator::class,
-    ],
-    'metadata' => [
-        'title' => 'Pull Request Workflow',
-    ],
-    'type' => 'state_machine',
-    'events_to_dispatch' => ['workflow.leave', 'workflow.completed'],
-]
-```
-
-## Custom Definition Validation
-
-To enforce rigid structure across development setups, the workflow lifecycle exposes custom compilation checks. The `PullRequestValidator` guarantees that runtime metadata attributes are not missing.
+Before any entity interacts with the runtime engine, the configuration tree is validated during compilation. The `PullRequestValidator` checks that necessary metadata hooks exist to protect backend event alerts from crashing due to missing strings.
 
 ```PHP
-namespace App\Validator\Workflow;
-
-use Symfony\Component\Workflow\Definition;
-use Symfony\Component\Workflow\Exception\InvalidDefinitionException;
-use Symfony\Component\Workflow\Validator\DefinitionValidatorInterface;
-
 final class PullRequestValidator implements DefinitionValidatorInterface
 {
     public function validate(Definition $definition, string $name): void
     {
+        // Enforces structural integrity during cache warmups
         if (!$definition->getMetadataStore()->getMetadata('title')) {
             throw new InvalidDefinitionException(sprintf('The workflow metadata title is missing in Workflow "%s".', $name));
         }
@@ -90,92 +59,83 @@ final class PullRequestValidator implements DefinitionValidatorInterface
 }
 ```
 
-## Guarding & intercepting Transitions
+## Phase 3: Runtime Interception & Guard Rails
 
-Transition rules are guarded using both fast inline Expression Language statements and multi-stage event subscribers.
+Transitions are strictly protected by a multi-tier gatekeeping process combining low-overhead Expression Language rules and runtime Event Subscribers.
 
-### Expression Language Interceptors
+```Plaintext
+[ Apply Transition ] 
+         |
+         v
++------------------+
+| Expression Guard | ---- (Fails) ----> [ Abort: HTTP 403 / Access Denied ]
++------------------+
+         |
+      (Passes)
+         v
++------------------+
+| Event Subscriber | ---- (No Title) -> [ Abort: Transition Blocked with Message ]
++------------------+
+         |
+      (Passes)
+         v
+ [ State Updated ]
+```
 
-Inline checks directly protect specific states from unauthenticated or non-permitted modifications.
+### 1. Fast Expression Language Guards
 
-* Role-Based Guards: The request_change transition requires specific authorization scopes.
-
-* Subject Method Evaluation: The reject transition assesses domain state flags encapsulated within the entity instance dynamically.
+High-level accessibility parameters verify permissions and context flags instantly without loading heavier event lifecycles.
 
 ```PHP
 'request_change' => [
-    'guard' => "is_granted('ROLE_REVIEWER')",
+    'guard' => "is_granted('ROLE_REVIEWER')", // Security checks
     'from'  => PullRequestState::Review,
     'to'    => PullRequestState::Coding,
 ],
 'reject' => [
-    'guard' => "subject.isRejectable()",
+    'guard' => "subject.isRejectable()",      // Business logic checks
     'from'  => PullRequestState::Review,
     'to'    => PullRequestState::Closed,
 ]
 ```
 
-### Event-Driven Blockers (`WorkflowGuardSubscriber`)
+### 2. Programmatic Blockers (`WorkflowGuardSubscriber`)
 
-The `WorkflowGuardSubscriber` monitors transitions before execution. It reads contextual validation properties stored inside the workflow schema configuration maps (no_title_message) to alert or systematically reject changes.
+When deep parameter validation is required, subscribers intercept execution right before the state updates. They can extract message variables directly out of configuration metadata fields to output contextual error details.
 
 ```PHP
 public function guardSubmit(GuardEvent $event): void
 {
-    /** @var PullRequest $pullRequest */
     $pullRequest = $event->getSubject();
 
     if (empty($pullRequest->getTitle())) {
+        // Enforce the business rule dynamically
         $event->setBlocked(true, 'This pull request cannot be marked as tested because it has no title.');
-
-        $this->logger->alert(sprintf(
-            'Guard Subscriber: Pull request (id: "%s") performed transition "%s" ... %s Blocking.',
-            $event->getSubject()->getId(),
-            $event->getTransition()->getName(),
-            $event->getMetadata('no_title_message', $event->getTransition())
-        ));
+        
+        // Extract context error notifications from configuration metadata stores
+        $message = $event->getMetadata('no_title_message', $event->getTransition());
+        $this->logger->alert($message);
     }
 }
 ```
 
-### Selective Event Supression
+## Phase 4: UI Representation & Twig Layer
 
-Transitions can intentionally suppress specific lifecycle hooks (such as global notification broadsheets) by toggling context matrices dynamically inside the application runtime layer.
-
-```PHP
-$pullRequestStateMachine->apply(
-    $pullRequest, 
-    'wait_for_review', 
-    [Workflow::DISABLE_ANNOUNCE_EVENT => true]
-);
-```
-
-## UI Layer Integration (Twig Extensions)
-
-Template functions provide reactive logic inside user views without exposing internal data structures or breaking model layers.
-
-| Twig Helper Element                                | Purpose / Behavioral Output                                                     |
-| -------------------------------------------------- | ------------------------------------------------------------------------------- |
-| workflow_can(object, 'transition')                 | Boolean expression checking authorization rules and entity eligibility.         |
-| workflow_transitions(object)                       | Iterates across all structurally unlocked pathways for the active place marker. |
-| workflow_has_marked_place(object, 'place')         | Verifies whether the provided subject resides in the given lifecycle bucket.    |
-| workflow_marked_places(object)                     | Lists all current discrete states applied to the structural entity.             |
-| workflow_transition_blockers(object, 'transition') | Exposes collection objects indicating why an operation cannot be executed.      |
-| workflow_metadata(object, 'key')                   | Retrieves custom metadata attributes defined on the structural state graph.     |
-
-### Twig Execution Implementation Example
+Front-end components safely render structural pathways using native Twig helper functions. This ensures template logic never alters states or modifies operational data records.
 
 ```Twig
-<h3>Actions Available</h3>
+{# 1. Defensive action confirmation checking expressions and entity values #}
+{% if workflow_can(pull_request, 'request_change') %}
+    <button>Request Changes</button>
+{% endif %}
+
+{# 2. Action iteration looping across all valid destination transitions #}
 {% for transition in workflow_transitions(pull_request) %}
-    <p>{{ transition.name }}</p>
-{% else %}
-    <p>No actions available.</p>
+    <span class="badge">{{ transition.name }}</span>
 {% endfor %}
 
-<h3>Transition Blockers for Request Change</h3>
+{# 3. Presenting user alerts extracted directly from the blocker stack #}
 {% for blocker in workflow_transition_blockers(pull_request, 'request_change') %}
-    <span class="error">{{ blocker.message }}</span>
+    <div class="alert alert-danger">{{ blocker.message }}</div>
 {% endfor %}
 ```
-
