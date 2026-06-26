@@ -2,8 +2,6 @@ This document outlines our implementations for managing advanced routing within 
 
 The routing system handles complex application logic including dynamic checks, explicit configuration, URL generation, strict parameter validation, and internationalization rules.
 
-The routing system handles complex application logic including dynamic checks, explicit configuration, URL generation, and prefixing.
-
 ## Dynamic Route Checking and Expressions
 
 Symfony allows routes to define complex conditions that must be met for a match to occur.
@@ -24,7 +22,7 @@ Within `routes.php`, you can utilize Symfony's Expression Language to add rules 
 
 Routing is explicitly defined in `config/routes.php` and natively within Controllers.
 
-### PHP Configs (`routes.php`): 
+### PHP Configs (`routes.php`)
 
 #### Static Routes
 
@@ -38,7 +36,7 @@ Demonstrates handling permanent (301/308) and temporary (302/307) redirects nati
 
 Routing to a controller service without specifying a method (e.g., 'controller' => `RouteController::class`), which automatically falls back to the `__invoke()` method. In our implementation, this behavior randomly redirects users to other endpoints.
 
-### Controller Attributes (`RouteController.php`): 
+### Controller Attributes (`RouteController.php`)
 
 Granular route declarations tied directly to the action methods. Methods strictly enforce expected HTTP verbs (e.g., `methods: ['GET']`).
 
