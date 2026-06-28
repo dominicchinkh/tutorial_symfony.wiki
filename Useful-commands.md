@@ -47,6 +47,11 @@ This command dumps the default configuration reference for a specific bundle or 
 php bin/console config:dump-reference <name>
 ```
 
+To see what other services can you type-hint, use the `debug:autowiring` console command:
+
+```bash
+php bin/console debug:autowiring
+```
 
 ## Composer
 
