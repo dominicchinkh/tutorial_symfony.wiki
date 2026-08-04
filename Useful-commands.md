@@ -53,9 +53,17 @@ To see what other services can you type-hint, use the `debug:autowiring` console
 php bin/console debug:autowiring
 ```
 
+The `lint:twig` command checks that your Twig templates don't have any syntax errors
+
+```bash
+php bin/console lint:twig
+```
+
 ## Composer
 
 ```bash
 composer audit
 ```
 This command will analyze your project's dependencies and report any known security vulnerabilities. It is a good practice to include this command in your CI pipeline to ensure that your application remains secure throughout its development lifecycle.
+
+
