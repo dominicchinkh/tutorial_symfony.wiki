@@ -59,6 +59,12 @@ The `lint:twig` command checks that your Twig templates don't have any syntax er
 php bin/console lint:twig
 ```
 
+Use the `debug:dotenv` command to understand how Symfony parses the different .env files to set the value of each environment variable:
+
+```bash
+php bin/console debug:dotenv
+```
+
 ## Composer
 
 ```bash
